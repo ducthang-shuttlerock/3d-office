@@ -703,11 +703,16 @@ function buildGrid(items){
     else if (def.seats.length){ hw = Math.max(.2, hw - .5); z0 = Math.min(-.2, z0 + .5); z1 = Math.max(.2, z1 - .5); }
     const rad = Math.hypot(hw, Math.max(-z0, z1));
     for (let x = it.x-rad; x <= it.x+rad; x += CS/2) for (let z = it.z-rad; z <= it.z+rad; z += CS/2){
-      const [lx,lz] = rot(-r, x-it.x, z-it.z); if (Math.abs(lx) <= hw && lz >= z0 && lz <= z1) mark(x,z);
+      const [lx,lz] = rot(-r, x-it.x, z-it.z); if (Math.abs(lx) <= hw && lz >= z0 && lz <= z1){ const i = Math.floor(x/CS), j = Math.floor(z/CS); if (i>=0 && j>=0 && i<gw && j<gh) b[j*gw+i] = 4; }
     }
   });
   plan.floors[0].rooms.forEach(r => { if (r.type !== 'core') return; const xs = r.pts.map(p => p[0]), zs = r.pts.map(p => p[1]);
     for (let x = Math.min(...xs); x <= Math.max(...xs); x += CS/2) for (let z = Math.min(...zs); z <= Math.max(...zs); z += CS/2) if (inPoly(x,z,r.pts)) mark(x,z); });
+  /* widen obstacles by one cell so bodies keep clear of desks and walls */
+  const b0 = b.slice();
+  for (let j = 0; j < gh; j++) for (let i = 0; i < gw; i++){ if (b0[j*gw+i]) continue;
+    for (let dj = -1; dj <= 1 && !b[j*gw+i]; dj++) for (let di = -1; di <= 1; di++){ const a = i+di, c = j+dj;
+      if (a>=0 && c>=0 && a<gw && c<gh && b0[c*gw+a] === 4){ b[j*gw+i] = 2; break; } } }
   grid = {gw, gh, b};
 }
 function nearestFree(x, z){
@@ -774,7 +779,7 @@ function deskPose(p, t0){
 }
 const SIT_BACK = .22, SIT_UP = .09;
 function rest(p){ play(p, 'idle'); }
-function startWalk(p, path, then, clip = 'walk', speed = 1.25){ p.mode = 'walk'; p.path = path; p.onArrive = then; p.danceT = 0; p.speed = speed; play(p, p.acts[clip] ? clip : 'walk'); }
+function startWalk(p, path, then, clip = 'walk2', speed = 1.1){ p.mode = 'walk'; p.path = path; p.onArrive = then; p.danceT = 0; p.speed = speed; play(p, p.acts[clip] ? clip : (p.acts.walk2 ? 'walk2' : 'walk')); }
 function stopWalk(p){ rest(p); }
 function goTrip(p, kind){
   if (p.mode !== 'desk' || p.danceT) return false;
