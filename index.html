@@ -2301,6 +2301,15 @@ loadFurn().then(() => loadModel('phamhuy')).then(m => { MODEL = m; applyQuality(
     /* ---- English mode: translates UI text in place, keeps the Vietnamese original to switch back ---- */
     (function () {
       const PH = [
+        ['Sửa mặt bằng, nội thất và chỗ ngồi ở đây, rồi bấm Áp dụng', 'Edit the floor plan, furniture and seating here, then press Apply'],
+        ['Kéo một hình chữ nhật trên sàn để tách riêng vùng đó (hoặc giữ Shift rồi kéo)', 'Drag a rectangle on the floor to isolate that area (or hold Shift and drag)'],
+        ['Chưa đọc được bản vẽ từ Planner.', 'Could not read the plan from Planner.'], ['Đã dựng lại văn phòng 3D theo Planner.', 'Rebuilt the 3D office from Planner.'],
+        ['Nạp lại', 'Reload'], ['Áp dụng vào 3D', 'Apply to 3D'], ['Đang tách riêng', 'Isolating'], ['Thoát vùng', 'Exit area'], ['Chọn vùng', 'Select area'], ['Vùng chọn', 'Selection'],
+        ['Tầng văn phòng', 'Office floor'], ['Sàn tầng', 'Floor slab'], ['Theo bản vẽ', 'From plan'], ['Văn phòng', 'Office'],
+        ['Kho cạnh P. đào tạo', 'Storage next to training room'], ['Kho thiết bị', 'Equipment storage'], ['P. làm việc', 'Office'], ['WC nữ', 'Women\u2019s restroom'],
+        ['Khu pha chế', 'Pantry'], ['P. đào tạo', 'Training room'], ['P. kỹ thuật', 'Technical room'], ['P. âm thanh', 'Audio room'], ['Điện thoại', 'Phone booth'],
+        ['P. họp', 'Meeting room'], ['P. kế toán', 'Accounting room'], ['P. quản lý', 'Management room'], ['Sảnh thang máy', 'Elevator lobby'], ['Sảnh thang bộ', 'Stairs lobby'],
+        ['Hộp kỹ thuật', 'Service shaft'],
         ['Văn phòng Tầng 10 – Khu B (3D)', '10th Floor – Zone B Office (3D)'], ['Văn phòng Tầng 10 – Khu B', '10th Floor – Zone B Office'],
         ['Kéo để xoay · cuộn hoặc chụm để phóng to · bấm vào một người để xem họ đang làm gì', 'Drag to rotate · scroll or pinch to zoom · click a person to see what they are doing'],
         ['Điền CONFIG.SHEET_URL để mỗi task mở đúng tab Google Sheet của người này.', 'Set CONFIG.SHEET_URL so each task opens this person\u2019s Google Sheet tab.'],
@@ -2329,7 +2338,7 @@ loadFurn().then(() => loadModel('phamhuy')).then(m => { MODEL = m; applyQuality(
         ['phòng/khu', 'rooms/zones'], ['nhóm theo khu', 'groups by zone'], ['chỗ ngồi', 'seats'], ['người', 'people'], [' ở ', ' in ']
       ].sort((a, b) => b[0].length - a[0].length);
       let lang = 'vi'; try { lang = localStorage.getItem('od-lang') || 'vi'; } catch (e) { }
-      const tr = s => { if (!s || !/[^\x00-\x7f]|Thiết|Tìm/.test(s)) return s; let o = s; for (const [a, b] of PH) if (o.includes(a)) o = o.split(a).join(b); return o; };
+      const tr = s => { if (!s || !/[^\x00-\x7f]|Thiết|Tìm/.test(s)) return s; const lead = s.match(/^\s*/)[0], trail = s.match(/\s*$/)[0]; let o = s.trim().replace(/\s+/g, ' '); for (const [a, b] of PH) if (o.includes(a)) o = o.split(a).join(b); return lead + o + trail; };
       const orig = new WeakMap(), ATTR = ['placeholder', 'title', 'aria-label'];
       let busy = false;
       function node(n) {
